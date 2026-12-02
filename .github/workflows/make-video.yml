@@ -1,0 +1,13 @@
+name: Make Video
+on: [push, workflow_dispatch]
+jobs:
+  build:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - run: sudo apt-get update && sudo apt-get install -y ffmpeg
+      - run: ffmpeg -loop 1 -i image.jpg -i audio.mp3 -c:v libx264 -pix_fmt yuv420p -c:a aac -shortest output.mp4
+      - uses: actions/upload-artifact@v4
+        with:
+          name: video
+          path: output.mp4
