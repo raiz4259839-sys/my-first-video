@@ -12,7 +12,9 @@ jobs:
       - run: pip install Pillow edge-tts
       - run: python visuals.py
       - run: edge-tts --voice en-US-GuyNeural --file script.txt --write-media voice.mp3
-      - run: ffmpeg -y -framerate 24 -i frames/frame_%04d.png -i voice.mp3 -c:v libx264 -pix_fmt yuv420p -r 24 -c:a aac -shortest output.mp4
+      - run: ffmpeg -y -f lavfi -i "sine=frequency=880:duration=0.4" -af "afade=t=out:st=0.2:d=0.2,volume=0.5" sfx.mp3
+      - run: ffmpeg -y -i voice.mp3 -i sfx.mp3 -filter_complex "[0:a][1:a]amix=inputs=2:duration=first[a]" -map "[a]" mixed.mp3
+      - run: ffmpeg -y -framerate 24 -i frames/frame_%04d.png -i mixed.mp3 -vf "drawtext=text='Made with GitHub - Voice + Visuals + SFX':fontfile=/usr/share/fonts/truetype/dejavu/DejaVuSans-Bold.ttf:fontsize=36:fontcolor=white:box=1:boxcolor=black@0.5:x=(w-text_w)/2:y=h-70" -c:v libx264 -pix_fmt yuv420p -r 24 -c:a aac -shortest output.mp4
       - uses: actions/upload-artifact@v4
         with:
           name: full-video
