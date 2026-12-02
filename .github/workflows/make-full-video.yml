@@ -1,0 +1,19 @@
+name: Make Full Video
+on: [push, workflow_dispatch]
+jobs:
+  build:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-python@v5
+        with:
+          python-version: '3.11'
+      - run: sudo apt-get update && sudo apt-get install -y ffmpeg
+      - run: pip install Pillow edge-tts
+      - run: python visuals.py
+      - run: edge-tts --voice en-US-GuyNeural --file script.txt --write-media voice.mp3
+      - run: ffmpeg -y -framerate 24 -i frames/frame_%04d.png -i voice.mp3 -c:v libx264 -pix_fmt yuv420p -r 24 -c:a aac -shortest output.mp4
+      - uses: actions/upload-artifact@v4
+        with:
+          name: full-video
+          path: output.mp4
